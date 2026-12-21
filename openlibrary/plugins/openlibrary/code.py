@@ -262,28 +262,6 @@ class routes(delegate.page):
         )
 
 
-class addbook(delegate.page):
-    path = "/addbook"
-
-    def GET(self):
-        d = {"type": site.get().get("/type/edition")}
-
-        i = web.input()
-        author = i.get("author") and site.get().get(i.author)
-        if author:
-            d["authors"] = [author]
-
-        page = site.get().new("", d)
-        return render.edit(page, self.path, "Add Book")
-
-    def POST(self):
-        from infogami.core.code import edit
-
-        key = site.get().new_key("/type/edition")
-        web.ctx.path = key
-        return edit().POST(key)
-
-
 class widget(delegate.page):
     path = r"(/works/OL\d+W|/books/OL\d+M)/widget"
 
@@ -342,21 +320,6 @@ class addauthor(delegate.page):
             action="create-author",
         )
         raise web.HTTPError("200 OK", {}, key)
-
-
-class clonebook(delegate.page):
-    def GET(self):
-        from infogami.core.code import edit  # noqa: F401 side effects may be needed
-
-        i = web.input("key")
-        page = site.get().get(i.key)
-        if page is None:
-            raise web.seeother(i.key)
-        else:
-            d = page._getdata()
-            for k in ["isbn_10", "isbn_13", "lccn", "oclc"]:
-                d.pop(k, None)
-            return render.edit(page, "/addbook", "Clone Book")
 
 
 class robotstxt(delegate.page):
